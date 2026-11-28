@@ -32,6 +32,10 @@ public class CustomUserDetailsService implements UserDetailsService {
         if (!appUser.isActive()) {
             throw new DisabledException("This account is disabled");
         }
+        
+        if (!appUser.isEmailVerified()) {
+            throw new DisabledException("Please verify your email before logging in");
+        }
 
         return User.withUsername(appUser.getEmail())
                 .password(appUser.getPassword())

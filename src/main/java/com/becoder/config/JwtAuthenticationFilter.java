@@ -3,7 +3,6 @@ package com.becoder.config;
 
 import java.io.IOException;
 
-
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,6 +11,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.security.core.AuthenticationException;
+
 import com.becoder.service.JwtService;
 
 import io.jsonwebtoken.JwtException;
@@ -27,8 +27,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 	private final UserDetailsService userDetailsService;
 
 	public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
+
 		this.jwtService = jwtService;
 		this.userDetailsService = userDetailsService;
+	}
+
+	// Skip JWT authentication for public authentication endpoints.
+	@Override
+	protected boolean shouldNotFilter(HttpServletRequest request) {
+
+		String path = request.getServletPath();
+
+		return path.startsWith("/api/auth/");
 	}
 
 	@Override
@@ -45,6 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		String token = authHeader.substring(7);
 
 		try {
+
 			String email = jwtService.extractUsername(token);
 
 			if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
@@ -63,8 +74,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 			}
 
 		} catch (JwtException | IllegalArgumentException | AuthenticationException ex) {
+
 			SecurityContextHolder.clearContext();
+
 			response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired JWT token");
+
 			return;
 		}
 

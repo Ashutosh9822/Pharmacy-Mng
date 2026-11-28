@@ -14,4 +14,5 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
 
 	// Get all movements belonging to a particular pharmacy.
 	List<StockMovement> findByBatch_Pharmacy_IdOrderByCreatedAtDesc(Long pharmacyId);
+	
 }

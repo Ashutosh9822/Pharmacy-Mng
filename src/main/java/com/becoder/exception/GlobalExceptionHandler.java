@@ -144,4 +144,19 @@ public class GlobalExceptionHandler {
 	    return buildResponse(HttpStatus.FORBIDDEN,"You do not have permission to perform this operation",request);
 	}
 	
+	@ExceptionHandler(InvalidOtpException.class)
+	public ResponseEntity<ErrorResponse> handleInvalidOtp(InvalidOtpException ex, HttpServletRequest request) {
+		return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+	}
+
+	@ExceptionHandler(OtpExpiredException.class)
+	public ResponseEntity<ErrorResponse> handleOtpExpired(OtpExpiredException ex, HttpServletRequest request) {
+		return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+	}
+
+	@ExceptionHandler(OtpRateLimitException.class)
+	public ResponseEntity<ErrorResponse> handleOtpRateLimit(OtpRateLimitException ex, HttpServletRequest request) {
+		return buildResponse(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request);
+	}
+
 }

@@ -66,6 +66,9 @@ public class User {
     @Column(name = "updated_on")
     private LocalDateTime updatedOn;
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = true;
+    
     public User() {
     }
 
@@ -81,6 +84,14 @@ public class User {
         updatedOn = LocalDateTime.now();
     }
 
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+    
     public Long getId() {
         return id;
     }

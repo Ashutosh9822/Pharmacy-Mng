@@ -19,6 +19,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.becoder.service.CustomOAuth2UserService;
+
 @EnableWebSecurity
 @EnableMethodSecurity
 @Configuration
@@ -27,6 +29,12 @@ public class SecurityConfig {
 	@Autowired
 	private JwtAuthenticationFilter jwtAuthenticationFilter;
 
+	@Autowired
+	private CustomOAuth2UserService customOAuth2UserService;
+
+	@Autowired
+	private OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
+	
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
@@ -48,15 +56,28 @@ public class SecurityConfig {
 
 				.exceptionHandling(exception -> exception.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 
-				.authorizeHttpRequests(auth -> auth	
-						.requestMatchers(
-							    HttpMethod.POST,
-							    "/api/auth/register",
-							    "/api/auth/login"
-							)
-						.permitAll().anyRequest().authenticated())
-				
-				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+				.oauth2Login(oauth2 -> oauth2
+					    .userInfoEndpoint(userInfo -> userInfo
+					        .userService(customOAuth2UserService)
+					    )
+					    .successHandler(oAuth2LoginSuccessHandler)
+				)
+			
+				.authorizeHttpRequests(auth -> auth
+				        .requestMatchers(
+				                HttpMethod.POST,
+				                "/api/auth/register",
+				                "/api/auth/verify-registration",
+				                "/api/auth/resend-registration-otp",
+				                "/api/auth/login",
+				                "/api/auth/forgot-password",
+				                "/api/auth/reset-password",
+				                "/api/auth/send-login-otp",
+				                "/api/auth/verify-login-otp",
+				                "/api/auth/oauth2/exchange"
+				        )
+				        .permitAll().anyRequest().authenticated())
+						.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
 		return http.build();
 	}
