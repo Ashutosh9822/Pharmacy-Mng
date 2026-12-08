@@ -106,40 +106,45 @@ public class MedicineServiceImpl implements MedicineService {
 	@Override
 	public MedicineResponse updateMedicine(Long id, MedicineRequest request) {
 
-		Long pharmacyId = currentUserService.getCurrentPharmacyId();
+	    Long pharmacyId = currentUserService.getCurrentPharmacyId();
 
-		Medicine medicine = findExistingMedicine(id);
+	    Medicine medicine = findExistingMedicine(id);
 
-		// Verify the new category belongs to the same pharmacy.
-		Category category = findActiveCategory(request.getCategoryId(), pharmacyId);
+	    // Verify the new category belongs to the same pharmacy.
+	    Category category = findActiveCategory(request.getCategoryId(), pharmacyId);
 
-		// Check barcode duplication within the current pharmacy.
-		validateBarcode(request.getBarcode(), id, pharmacyId);
+	    // Check barcode duplication within the current pharmacy.
+	    validateBarcode(request.getBarcode(), id, pharmacyId);
 
-		medicine.setName(request.getName().trim());
-		medicine.setGenericName(request.getGenericName());
-		medicine.setBrand(request.getBrand());
-		medicine.setDosageForm(request.getDosageForm());
-		medicine.setStrength(request.getStrength());
-		medicine.setBarcode(normalizeBarcode(request.getBarcode()));
-		medicine.setDescription(request.getDescription());
-		medicine.setCategory(category);
-		
-		if (request.getHsnCode() != null) {
-		    medicine.setHsnCode(request.getHsnCode());
-		}
+	    medicine.setName(request.getName().trim());
+	    medicine.setGenericName(request.getGenericName());
+	    medicine.setBrand(request.getBrand());
+	    medicine.setDosageForm(request.getDosageForm());
+	    medicine.setStrength(request.getStrength());
 
-		if (request.getGstRate() != null) {
-		    medicine.setGstRate(request.getGstRate());
-		}
+	    // Preserve the existing barcode when the request is blank or null.
+	    if (StringUtils.hasText(request.getBarcode())) {
+	        medicine.setBarcode(normalizeBarcode(request.getBarcode()));
+	    }
 
-		if (request.getIsActive() != null) {
-			medicine.setActive(request.getIsActive());
-		}
+	    medicine.setDescription(request.getDescription());
+	    medicine.setCategory(category);
 
-		Medicine updatedMedicine = medicineRepository.save(medicine);
+	    if (request.getHsnCode() != null) {
+	        medicine.setHsnCode(request.getHsnCode());
+	    }
 
-		return toResponse(updatedMedicine);
+	    if (request.getGstRate() != null) {
+	        medicine.setGstRate(request.getGstRate());
+	    }
+
+	    if (request.getIsActive() != null) {
+	        medicine.setActive(request.getIsActive());
+	    }
+
+	    Medicine updatedMedicine = medicineRepository.save(medicine);
+
+	    return toResponse(updatedMedicine);
 	}
 
 	// 6. Soft-delete medicine within current pharmacy.
