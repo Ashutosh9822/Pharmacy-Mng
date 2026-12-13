@@ -63,20 +63,23 @@ public class SecurityConfig {
 					    .successHandler(oAuth2LoginSuccessHandler)
 				)
 			
+
 				.authorizeHttpRequests(auth -> auth
-				        .requestMatchers(
-				                HttpMethod.POST,
-				                "/api/auth/register",
-				                "/api/auth/verify-registration",
-				                "/api/auth/resend-registration-otp",
-				                "/api/auth/login",
-				                "/api/auth/forgot-password",
-				                "/api/auth/reset-password",
-				                "/api/auth/send-login-otp",
-				                "/api/auth/verify-login-otp",
-				                "/api/auth/oauth2/exchange"
-				        )
-				        .permitAll().anyRequest().authenticated())
+						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+						.requestMatchers(
+								HttpMethod.POST,
+								"/api/auth/register",
+								"/api/auth/verify-registration",
+								"/api/auth/resend-registration-otp",
+                				"/api/auth/login",
+                				"/api/auth/forgot-password",
+                				"/api/auth/reset-password",
+                				"/api/auth/send-login-otp",
+                				"/api/auth/verify-login-otp",
+                				"/api/auth/oauth2/exchange"
+        				)
+        				.permitAll()
+        				.anyRequest().authenticated())
 						.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
 		return http.build();

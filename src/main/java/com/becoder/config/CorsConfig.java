@@ -17,25 +17,23 @@ public class CorsConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Allow the React/Vite fronted
-        configuration.setAllowedOrigins(
-            Arrays.asList("http://localhost:3000")
-        );
+        // Allow deployed frontend and local development frontend
+        configuration.setAllowedOrigins(Arrays.asList(
+            "https://pharmasync.pages.dev",
+            "http://localhost:5173",
+            "http://localhost:3000"
+        ));
 
         // Allow required HTTP methods
-        configuration.setAllowedMethods(
-            Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS")
-        );
+        configuration.setAllowedMethods(Arrays.asList(
+            "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
+        ));
 
-        // Allow JWT and JSON headers
-        configuration.setAllowedHeaders(
-            Arrays.asList("Authorization", "Content-Type", "Accept")
-        );
+        // Allow JWT and other request headers
+        configuration.setAllowedHeaders(Arrays.asList("*"));
 
-        // Allow authentication-related headers in responses
-        configuration.setExposedHeaders(
-            Arrays.asList("Authorization")
-        );
+        // Expose Authorization header
+        configuration.setExposedHeaders(Arrays.asList("Authorization"));
 
         // Allow credentials
         configuration.setAllowCredentials(true);
@@ -43,7 +41,9 @@ public class CorsConfig {
         // Cache preflight response for one hour
         configuration.setMaxAge(3600L);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
+
         source.registerCorsConfiguration("/**", configuration);
 
         return source;

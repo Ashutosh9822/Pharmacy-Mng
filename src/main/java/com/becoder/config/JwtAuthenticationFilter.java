@@ -33,14 +33,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 	}
 
 	// Skip JWT authentication for public authentication endpoints.
+
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
 
 		String path = request.getServletPath();
 
+		// Skip JWT authentication for browser CORS preflight requests
+		if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+			return true;
+		}
+
+		// Skip JWT authentication for public authentication endpoints
 		return path.startsWith("/api/auth/");
 	}
 
+	
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {
